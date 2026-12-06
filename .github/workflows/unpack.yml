@@ -1,0 +1,22 @@
+name: unpack
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack zip into repo
+        run: |
+          mkdir /tmp/x
+          unzip -q injectionwall.zip -d /tmp/x
+          rm -rf /tmp/x/injectionwall/.github
+          git rm -q injectionwall.zip
+          cp -a /tmp/x/injectionwall/. .
+          sed -i 's/<your-username>/kittensecteam/g' README.md
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Initial release: InjectionWall v0.1.0"
+          git push
